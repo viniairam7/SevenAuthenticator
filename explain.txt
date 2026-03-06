@@ -1,0 +1,173 @@
+🧩 O que é o SevenAuthenticator
+
+Nós criamos o SevenAuthenticator, que é um sistema de autenticação (login e cadastro de usuários) feito do zero usando:
+
+Node.js
+
+Express
+
+PostgreSQL
+
+Tudo foi programado manualmente, sem usar bibliotecas prontas de autenticação, para ter mais controle e entender exatamente como o sistema funciona.
+
+🔐 Como a segurança funciona
+1️⃣ Senhas
+
+As senhas não são salvas diretamente no banco.
+
+Antes de salvar, elas são criptografadas (hash) usando a biblioteca bcrypt.
+
+Foi usado um nível de segurança chamado cost factor 12, que deixa o processo mais seguro contra ataques.
+
+Ou seja:
+
+senha do usuário → criptografia → valor embaralhado no banco
+2️⃣ Access Token (Token de acesso)
+
+Quando o usuário faz login, o sistema cria um token JWT.
+
+Esse token:
+
+é criado usando jsonwebtoken
+
+usa o algoritmo HS256
+
+expira em 15 minutos
+
+Esse token serve para o usuário acessar rotas protegidas da API.
+
+Exemplo:
+
+GET /profile
+Authorization: Bearer TOKEN_AQUI
+3️⃣ Refresh Token
+
+Além do access token, existe um refresh token.
+
+Ele:
+
+é um UUID v4 (um identificador aleatório)
+
+é salvo no banco de dados
+
+serve para gerar um novo access token quando ele expira
+
+Isso evita que o usuário precise fazer login toda hora.
+
+🧱 Organização do código (arquitetura)
+
+O sistema foi separado em camadas de serviço.
+
+🔑 PasswordService
+
+Cuida de tudo relacionado a senha:
+
+criptografar senha
+
+comparar senha com segurança
+
+validar email
+
+🎟 TokenService
+
+Cuida dos tokens:
+
+criar JWT
+
+verificar JWT
+
+gerar refresh token
+
+🧠 AuthService
+
+É o cérebro da autenticação.
+
+Ele controla:
+
+cadastro de usuário
+
+login
+
+renovação de token
+
+pegar perfil do usuário
+
+logout
+
+🛡 Proteções de segurança
+
+O sistema tem várias proteções.
+
+⏱ Proteção contra timing attacks
+
+Mesmo quando o usuário não existe, o sistema executa bcrypt.
+
+Isso impede hackers de descobrir se um usuário existe pelo tempo de resposta do servidor.
+
+🔄 Logout seguro
+
+O logout é idempotente, ou seja:
+
+Se o usuário tentar fazer logout várias vezes, o sistema não revela se o token ainda existe.
+
+💾 Refresh tokens no banco
+
+Os refresh tokens ficam salvos no PostgreSQL.
+
+Quando alguém tenta renovar o token, o sistema verifica:
+
+se o token existe
+
+se ele expirou
+
+se ele foi revogado
+
+Tudo isso em uma única consulta ao banco.
+
+📱 Revogação de tokens
+
+O sistema permite:
+
+logout de uma sessão específica
+
+logout de todas as sessões em todos os dispositivos
+
+🍪 Cookies seguros
+
+Os refresh tokens são enviados em cookies seguros:
+
+HttpOnly → JavaScript não consegue acessar
+
+SameSite=Strict → evita ataques CSRF
+
+🧱 Headers de segurança
+
+Os headers de segurança do servidor foram configurados manualmente, sem usar bibliotecas externas.
+
+🛑 Encerramento seguro do servidor
+
+Quando o servidor é desligado:
+
+ele primeiro fecha todas as conexões com o PostgreSQL
+
+só depois encerra
+
+Isso evita corrupção de conexão ou dados.
+
+🧠 Resumo simples
+
+O SevenAuthenticator é um sistema de login seguro que:
+
+criptografa senhas com bcrypt
+
+usa JWT para autenticação
+
+usa refresh tokens salvos no banco
+
+tem arquitetura separada em serviços
+
+inclui várias proteções de segurança modernas
+
+✅ Em resumo:
+
+É um sistema de autenticação profissional feito do zero, com foco em segurança, controle e boas práticas de backend.
